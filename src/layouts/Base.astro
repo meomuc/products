@@ -4,7 +4,7 @@ import '@fontsource/be-vietnam-pro/600.css';
 import '@fontsource/source-serif-4/600.css';
 import '../styles/global.css';
 import { Coffee } from '@lucide/astro';
-import { SITE } from '../config/site.ts';
+import { SITE, goatCounterCode } from '../config/site.ts';
 import { loadContent } from '../lib/content.ts';
 import { withBase } from '../lib/urls.ts';
 
@@ -23,6 +23,14 @@ const { title, description = SITE.description } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title ? `${title} | ${SITE.title}` : SITE.title}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    {goatCounterCode() && (
+      <script
+        is:inline
+        data-goatcounter={`https://${goatCounterCode()}.goatcounter.com/count`}
+        async
+        src="https://gc.zgo.at/count.js"></script>
+    )}
   </head>
   <body>
     <a class="skip-link" href="#main">Bỏ qua đến nội dung</a>

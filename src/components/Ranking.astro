@@ -1,0 +1,48 @@
+---
+import { formatCount } from '../lib/format.ts';
+import type { Product } from '../lib/content.ts';
+import type { Stats } from '../lib/stats.ts';
+import { withBase } from '../lib/urls.ts';
+
+interface Props {
+  products: Product[];
+  stats: Stats;
+}
+
+const { products, stats } = Astro.props;
+const rows = [...stats.products]
+  .sort((a, b) => a.rank - b.rank)
+  .flatMap((entry) => {
+    const product = products.find((p) => p.slug === entry.slug);
+    return product ? [{ product, entry }] : [];
+  });
+const visitsText = (visits: number | null) => (visits === null ? 'Chưa có dữ liệu' : formatCount(visits));
+---
+
+<section aria-labelledby="ranking-title">
+  <h2 id="ranking-title">Được quan tâm nhất</h2>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Hạng</th>
+        <th scope="col">Sản phẩm</th>
+        <th scope="col" class="number">Lượt tải</th>
+        <th scope="col" class="number">Lượt xem</th>
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map(({ product, entry }, index) => (
+        <tr>
+          <td>{index + 1}</td>
+          <td><a href={withBase(`${product.slug}/`)}>{product.name}</a></td>
+          <td class="number">{formatCount(entry.downloads)}</td>
+          <td class="number">{visitsText(entry.visits)}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p class="muted">
+    Tổng lượt truy cập trang: {visitsText(stats.totalVisits)}
+    {stats.analyticsStale && ' (số của lần cập nhật trước)'}
+  </p>
+</section>

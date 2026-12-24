@@ -9,6 +9,28 @@ async function expectAccessible(page: Page) {
   expect(serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
 }
 
+const card = (page: Page, name: string) => page.locator('.product-grid').getByRole('link', { name, exact: true });
+
+// Không test nào được gọi ra ngoài: chặn GoatCounter cho mọi trang.
+test.beforeEach(async ({ context }) => {
+  await context.route(/goatcounter\.com|gc\.zgo\.at/, (route) => route.abort());
+});
+
+test('chặn GoatCounter thì trang vẫn hoạt động, chưa có số thì nói rõ (E05)', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('./');
+
+  await expect(page.locator('script[data-goatcounter]')).toHaveAttribute(
+    'data-goatcounter',
+    'https://site-thu.goatcounter.com/count',
+  );
+  await expect(page.getByRole('row', { name: /MewBook/ })).toContainText('Chưa có dữ liệu');
+  await page.getByRole('button', { name: 'Tiện ích' }).click();
+  await expect(card(page, 'MewBook')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
 const overflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
@@ -26,14 +48,12 @@ test.describe('trang chủ', () => {
 
   test('lọc theo danh mục rồi mở sản phẩm và tới nút tải (E01)', async ({ page }) => {
     await page.goto('./');
-    const card = (name: string) => page.getByRole('link', { name, exact: true });
-
     await page.getByRole('button', { name: 'Tiện ích' }).click();
-    await expect(card('Sổ Tay')).toBeVisible();
-    await expect(card('MewBook')).toBeHidden();
+    await expect(card(page, 'Sổ Tay')).toBeVisible();
+    await expect(card(page, 'MewBook')).toBeHidden();
 
     await page.getByRole('button', { name: 'Công cụ' }).click();
-    await card('MewBook').click();
+    await card(page, 'MewBook').click();
     await expect(page.getByRole('link', { name: 'Tải bản 1.4.0' })).toHaveAttribute(
       'href',
       'https://github.com/meomuc/mewbook/releases/download/v1.4.0/MewBook-Setup-1.4.0.exe',
@@ -66,9 +86,9 @@ test.describe('trang chủ', () => {
     const page = await context.newPage();
     await page.goto('./');
 
-    await expect(page.getByRole('link', { name: 'Sổ Tay', exact: true })).toBeVisible();
+    await expect(card(page, 'Sổ Tay')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Tiện ích' })).toBeHidden();
-    await page.getByRole('link', { name: 'MewBook', exact: true }).click();
+    await card(page, 'MewBook').click();
     await expect(page.getByRole('link', { name: 'Tải bản 1.4.0' })).toBeVisible();
     await context.close();
   });

@@ -33,6 +33,8 @@ const site = await buildSite({
     'meomuc/mewbook': [release('v1.4.0', [['MewBook-Setup-1.4.0.exe', 13]], {}, 'meomuc/mewbook')],
     'meomuc/so-tay': [],
   },
+  // Mã giả: chỉ để trang có snippet đếm, test sẽ chặn request tới GoatCounter.
+  env: { SHOWCASE_GOATCOUNTER_CODE: 'site-thu' },
 });
 if (!site.ok) throw new Error(site.log);
 

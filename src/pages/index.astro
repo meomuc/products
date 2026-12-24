@@ -1,5 +1,6 @@
 ---
 import ProductCard from '../components/ProductCard.astro';
+import Ranking from '../components/Ranking.astro';
 import Base from '../layouts/Base.astro';
 import { CATEGORIES, SITE } from '../config/site.ts';
 import { loadContent, visibleProducts } from '../lib/content.ts';
@@ -31,6 +32,7 @@ const categories = Object.entries(CATEGORIES).filter(([id]) => products.some((p)
           <ProductCard product={product} stats={stats?.products.find((s) => s.slug === product.slug)} />
         ))}
       </ul>
+      {stats && <Ranking products={products} stats={stats} />}
     </>
   )}
 </Base>
