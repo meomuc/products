@@ -26,6 +26,7 @@ const site = await buildSite({
       sampleProduct({ name: 'Sổ Tay', category: 'utility', releaseRepo: 'meomuc/so-tay' }),
     ),
     'content/products/an-di.md': markdown(sampleProduct({ name: 'Ẩn Đi', status: 'hidden' })),
+    'content/updates/mewbook/1.4.0.md': real('src/content/updates/mewbook/1.4.0.md'),
     'public/media/mewbook/cover.webp': real('public/media/mewbook/cover.webp'),
     'public/media/mewbook/trang-dau.webp': real('public/media/mewbook/trang-dau.webp'),
   },

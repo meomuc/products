@@ -1,5 +1,14 @@
 # Devlog
 
+### [24/12/2026 - 22:28] - Task: Thiết kế lại giao diện (Cấp: M)
+* **1. Thay đổi:**
+  - Module/thư mục: `design-system`, `src`, `tests/e2e`
+  - File tạo/sửa: `design-system/MASTER.md`, `src/styles/global.css`, `src/pages/index.astro`, `src/pages/[slug].astro`, `src/components/{ProductCard,Ranking,DownloadBlock}.astro` — bảng màu ấm, khối sản phẩm nổi bật có nút tải.
+  - Dependencies: Không
+* **2. Quyết định cốt lõi:** giữ nguyên câu chữ và logic; sản phẩm đã phát hành đứng đầu; bộ lọc hiện cả khi chỉ có một danh mục.
+* **3. Kiểm chứng:** xem commit; `npm test`, `npm run test:e2e`, `npm run typecheck`, axe và tràn ngang ở 1440px và 390px.
+* **4. Rủi ro / cần review:** ảnh chụp MewBook nhỏ, khó đọc trên điện thoại.
+
 ### [24/12/2026 - 22:07] - Task: Deploy lần đầu (Cấp: S)
 * **1. Thay đổi:**
   - Repo `meomuc/products`: push nhánh `main`, bật Pages (nguồn GitHub Actions). Sửa `MASTER_PLAN.md`.

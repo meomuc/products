@@ -1,4 +1,5 @@
 ---
+import { Download } from '@lucide/astro';
 import { CATEGORIES } from '../config/site.ts';
 import type { Product } from '../lib/content.ts';
 import type { ProductStats } from '../lib/stats.ts';
@@ -7,21 +8,35 @@ import { withBase } from '../lib/urls.ts';
 interface Props {
   product: Product;
   stats?: ProductStats;
+  featured?: boolean;
 }
 
-const { product, stats } = Astro.props;
+const { product, stats, featured = false } = Astro.props;
+const latest = stats?.latest;
 ---
 
 <li class="product-card" data-category={product.category}>
-  {product.cover && (
-    <img src={withBase(product.cover.src)} alt={product.cover.alt} width="1200" height="720" loading="lazy" />
-  )}
-  <div class="product-card-body">
+  <div>
     <h2><a href={withBase(`${product.slug}/`)}>{product.name}</a></h2>
-    <p>{product.tagline}</p>
+    <p class={featured ? 'lead' : undefined}>{product.tagline}</p>
     <p class="muted">
       {CATEGORIES[product.category]}
-      {stats && (stats.latest ? `, phiên bản ${stats.latest.version}` : ', Sắp phát hành')}
+      {stats && (latest ? `, phiên bản ${latest.version}` : ', Sắp phát hành')}
     </p>
+    {latest && featured && (
+      <a class="button button-primary" href={latest.url}>
+        <Download size={20} aria-hidden="true" />
+        Tải bản {latest.version}
+      </a>
+    )}
   </div>
+  {product.cover && (
+    <img
+      src={withBase(product.cover.src)}
+      alt={product.cover.alt}
+      width="1200"
+      height="720"
+      loading={featured ? 'eager' : 'lazy'}
+    />
+  )}
 </li>

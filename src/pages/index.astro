@@ -8,28 +8,35 @@ import { loadStats } from '../lib/stats.ts';
 
 const products = visibleProducts(loadContent());
 const stats = loadStats();
+const findStats = (slug: string) => stats?.products.find((entry) => entry.slug === slug);
+// Sản phẩm đã có bản tải đứng trước; sản phẩm đầu tiên được đặt ở khối nổi bật.
+const ordered = [...products].sort((a, b) => Number(!findStats(a.slug)?.latest) - Number(!findStats(b.slug)?.latest));
 const categories = Object.entries(CATEGORIES).filter(([id]) => products.some((p) => p.category === id));
 ---
 
 <Base>
-  <h1>{SITE.title}</h1>
-  <p class="prose">{SITE.description}</p>
+  <div class="intro">
+    <div>
+      <h1>{SITE.title}</h1>
+      <p class="prose">{SITE.description}</p>
+    </div>
+    {categories.length > 0 && (
+      <div class="filters" role="group" aria-label="Lọc theo danh mục" hidden>
+        <button class="button" type="button" data-filter="" aria-pressed="true">Tất cả</button>
+        {categories.map(([id, label]) => (
+          <button class="button" type="button" data-filter={id} aria-pressed="false">{label}</button>
+        ))}
+      </div>
+    )}
+  </div>
 
   {products.length === 0 ? (
     <p>Chưa có sản phẩm nào.</p>
   ) : (
     <>
-      {categories.length > 1 && (
-        <div class="filters" role="group" aria-label="Lọc theo danh mục" hidden>
-          <button class="button" type="button" data-filter="" aria-pressed="true">Tất cả</button>
-          {categories.map(([id, label]) => (
-            <button class="button" type="button" data-filter={id} aria-pressed="false">{label}</button>
-          ))}
-        </div>
-      )}
-      <ul class="product-grid">
-        {products.map((product) => (
-          <ProductCard product={product} stats={stats?.products.find((s) => s.slug === product.slug)} />
+      <ul class="product-list">
+        {ordered.map((product, index) => (
+          <ProductCard product={product} stats={findStats(product.slug)} featured={index === 0} />
         ))}
       </ul>
       {stats && <Ranking products={products} stats={stats} />}

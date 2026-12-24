@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### Changed
+- Giao diện mới ấm hơn: phần mềm chính hiện lớn ở đầu trang chủ, có nút tải ngay màn hình đầu.
+- Trang phần mềm đặt nút tải cạnh ảnh chụp; bộ lọc danh mục luôn hiện.
+
+
 ### Added
 
 - Trang chủ liệt kê sản phẩm, lọc theo danh mục và xếp hạng theo lượt tải và lượt xem.

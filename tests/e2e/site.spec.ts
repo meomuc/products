@@ -9,7 +9,7 @@ async function expectAccessible(page: Page) {
   expect(serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
 }
 
-const card = (page: Page, name: string) => page.locator('.product-grid').getByRole('link', { name, exact: true });
+const card = (page: Page, name: string) => page.locator('.product-list').getByRole('link', { name, exact: true });
 
 // Không test nào được gọi ra ngoài: chặn GoatCounter cho mọi trang.
 test.beforeEach(async ({ context }) => {
@@ -46,6 +46,20 @@ test.describe('trang chủ', () => {
     });
   }
 
+  for (const [width, height] of [
+    [390, 740],
+    [1440, 800],
+  ] as const) {
+    test(`màn hình đầu ở ${width}px đã có sản phẩm và nút tải`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto('./');
+
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sản phẩm của meomuc');
+      await expect(page.getByRole('heading', { name: 'MewBook' })).toBeInViewport();
+      await expect(page.getByRole('link', { name: /Tải bản 1\.4\.0/ })).toBeInViewport({ ratio: 1 });
+    });
+  }
+
   test('lọc theo danh mục rồi mở sản phẩm và tới nút tải (E01)', async ({ page }) => {
     await page.goto('./');
     await page.getByRole('button', { name: 'Tiện ích' }).click();
@@ -64,7 +78,7 @@ test.describe('trang chủ', () => {
     await page.goto('./');
     const seen: string[] = [];
 
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 20; i++) {
       await page.keyboard.press('Tab');
       const focused = await page.evaluate(() => {
         const element = document.activeElement as HTMLElement;
@@ -112,10 +126,10 @@ test.describe('trang sản phẩm', () => {
     const cover = page.getByRole('img', { name: /MewBook/ }).first();
     await expect(cover).toBeVisible();
     expect(await cover.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
-    await expect(page.getByText('AGPL-3.0')).toBeVisible();
+    await expect(page.getByText('Giấy phép: AGPL-3.0')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Tải bản 1.4.0' })).toBeVisible();
     await page.getByText('Windows cảnh báo khi cài?').click();
-    await expect(page.getByText('Vẫn chạy', { exact: false })).toBeVisible();
+    await expect(page.locator('.download details').getByText('Vẫn chạy', { exact: false })).toBeVisible();
   });
 
   test('khối QR dùng được ở 375px và không che nút tải (E03)', async ({ page }) => {

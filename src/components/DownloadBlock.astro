@@ -12,7 +12,7 @@ const { stats, unsignedInstaller } = Astro.props;
 const { latest, downloads } = stats;
 ---
 
-<section class="panel" aria-labelledby="download-title">
+<section class="download" aria-labelledby="download-title">
   <h2 id="download-title">Tải về</h2>
   {latest ? (
     <>
@@ -25,7 +25,7 @@ const { latest, downloads } = stats;
       </p>
       {latest.sha256 && (
         <>
-          <p>SHA-256: <code id="sha256">{latest.sha256}</code></p>
+          <p class="hash">SHA-256: <code id="sha256">{latest.sha256}</code></p>
           <button class="button" type="button" data-copy="sha256" hidden>
             <Copy size={20} aria-hidden="true" />
             Sao chép mã SHA-256
