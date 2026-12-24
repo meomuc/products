@@ -1,9 +1,11 @@
 ---
+import { ArrowLeft, Code, Globe, Monitor, Scale } from '@lucide/astro';
 import DownloadBlock from '../components/DownloadBlock.astro';
 import Base from '../layouts/Base.astro';
 import { loadContent, visibleProducts, type Product } from '../lib/content.ts';
 import { renderMarkdown } from '../lib/markdown.ts';
 import { loadStats } from '../lib/stats.ts';
+import { withBase } from '../lib/urls.ts';
 
 export function getStaticPaths() {
   return visibleProducts(loadContent()).map((product) => ({ params: { slug: product.slug }, props: { product } }));
@@ -11,11 +13,38 @@ export function getStaticPaths() {
 
 const { product } = Astro.props as { product: Product };
 const stats = loadStats()?.products.find((entry) => entry.slug === product.slug);
+const platformNames = { windows: 'Windows', macos: 'macOS', linux: 'Linux', android: 'Android', web: 'Web' };
 ---
 
 <Base title={product.name} description={product.tagline}>
+  <p><a class="back-link" href={withBase('/')}><ArrowLeft size={20} aria-hidden="true" />Tất cả sản phẩm</a></p>
   <h1>{product.name}</h1>
-  <p>{product.tagline}</p>
-  {stats && <DownloadBlock stats={stats} />}
-  <Fragment set:html={renderMarkdown(product.body, import.meta.env.BASE_URL)} />
+  <p class="prose">{product.tagline}</p>
+  <ul class="meta">
+    <li><Monitor size={20} aria-hidden="true" />{product.platforms.map((p) => platformNames[p]).join(', ')}</li>
+    <li><Scale size={20} aria-hidden="true" />Giấy phép: {product.license}</li>
+    {product.links.source && (
+      <li><Code size={20} aria-hidden="true" /><a href={product.links.source}>Mã nguồn</a></li>
+    )}
+    {product.links.homepage && (
+      <li><Globe size={20} aria-hidden="true" /><a href={product.links.homepage}>Trang chủ sản phẩm</a></li>
+    )}
+    {product.links.docs && <li><a href={product.links.docs}>Tài liệu</a></li>}
+  </ul>
+
+  {stats && <DownloadBlock stats={stats} unsignedInstaller={product.unsignedInstaller} />}
+
+  {product.cover && (
+    <figure class="media">
+      <img src={withBase(product.cover.src)} alt={product.cover.alt} width="1200" height="720" fetchpriority="high" />
+    </figure>
+  )}
+
+  <div class="prose" set:html={renderMarkdown(product.body, import.meta.env.BASE_URL)} />
+
+  {product.screenshots.map((shot) => (
+    <figure class="media">
+      <img src={withBase(shot.src)} alt={shot.alt} width="1200" height="720" loading="lazy" />
+    </figure>
+  ))}
 </Base>

@@ -9,6 +9,12 @@ tagPrefix: v
 assetPattern: MewBook-Setup-*.exe
 license: AGPL-3.0
 unsignedInstaller: true
+cover:
+  src: /media/mewbook/cover.webp
+  alt: Giao diện thư viện của MewBook, sách hiển thị dạng lưới bìa, bộ lọc ở bên trái
+screenshots:
+  - src: /media/mewbook/trang-dau.webp
+    alt: Trang đầu của MewBook với cuốn đang đọc và sách mới thêm trong tuần
 links:
   homepage: https://meomuc.github.io/
   source: https://github.com/meomuc/mewbook
