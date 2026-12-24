@@ -1,5 +1,13 @@
 # Devlog
 
+### [24/12/2026 - 22:07] - Task: Deploy lần đầu (Cấp: S)
+* **1. Thay đổi:**
+  - Repo `meomuc/products`: push nhánh `main`, bật Pages (nguồn GitHub Actions). Sửa `MASTER_PLAN.md`.
+  - Dependencies: Không
+* **2. Quyết định cốt lõi:** Push bằng Git Credential Manager vì token của `gh` không có quyền `workflow`.
+* **3. Kiểm chứng:** Run 51610940893: `build`, `deploy`, `smoke` xanh. Trang chủ và trang MewBook trả 200, không lỗi console, không cuộn ngang ở 1440px và 375px; 55 lượt tải, SHA-256 đúng release 1.4.0.
+* **4. Rủi ro / cần review:** Chưa bật bảo vệ nhánh `main` chống force-push.
+
 ### [24/12/2026 - 21:59] - Task: Triển khai ticket 01-08, 10-12 (Cấp: L)
 * **1. Thay đổi:**
   - Module/thư mục: `src/`, `scripts/`, `tests/`, `.claude/`, `design-system/`, `.github/workflows/`

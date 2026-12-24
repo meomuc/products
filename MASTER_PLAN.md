@@ -4,7 +4,7 @@
 
 - **Mã dự án:** PRODUCTS-2026
 - **Tên:** Auto-Updating Product Showcase (`meomuc/products`)
-- **Trạng thái:** Mã đã viết và kiểm thử trên máy (24/12/2026), chưa push, chưa deploy
+- **Trạng thái:** Đang chạy tại <https://meomuc.github.io/products/> (24/12/2026)
 - **Tầm nhìn:** Một website tự cập nhật link tải, changelog và số liệu cho mọi sản phẩm.
 - **Nỗi đau:** Ra phiên bản mới phải sửa link và viết bài bằng tay; không biết sản phẩm nào được quan tâm.
 
@@ -27,10 +27,10 @@ Quyết định khác spec: [ADR 0001](docs/adr/0001-mot-bo-doc-noi-dung-va-pack
 ## 3. Phased Roadmap
 
 ### Phase 1: MVP
-- [ ] 01 Trang MewBook lên GitHub Pages (mã xong; chờ push và bật Pages)
-- [ ] 02 Chặn nội dung lỗi và rò rỉ (mã xong; chờ CI chạy thật, `eslint.config.js` còn rỗng)
-- [ ] 03 Nút tải MewBook (mã xong; chờ deploy)
-- [ ] 04 Design system và trang sản phẩm (mã xong; chờ chủ repo xem ảnh chụp)
+- [x] 01 Trang MewBook lên GitHub Pages
+- [ ] 02 Chặn nội dung lỗi và rò rỉ (CI xanh; `eslint.config.js` còn rỗng nên lint chưa kiểm gì)
+- [x] 03 Nút tải MewBook
+- [ ] 04 Design system và trang sản phẩm (đã lên site; chờ chủ repo xem ảnh chụp)
 - [x] 05 Lưới sản phẩm, lọc, ẩn/hiện
 - [ ] 06 Mời tác giả ly cà phê (mã xong; chờ ảnh QR, tên người nhận, quét xác nhận)
 - [ ] 07 Lượt truy cập và bảng xếp hạng (mã xong; chờ tài khoản GoatCounter và thử API thật)
@@ -38,17 +38,21 @@ Quyết định khác spec: [ADR 0001](docs/adr/0001-mot-bo-doc-noi-dung-va-pack
 ### Phase 2: Expansion
 - [x] 08 Đóng gói và phát hành
 - [ ] 09 Lịch Âm Dương lên site (chưa làm; cần xác nhận tạo repo và release)
-- [ ] 10 Đăng bài kèm changelog và media (mã xong; chờ duyệt bài MewBook 1.4.0)
+- [ ] 10 Đăng bài kèm changelog và media (bài MewBook 1.4.0 đã lên site; chờ chủ repo đọc lại)
 - [ ] 11 Agent điều phối, skill thiết kế, cài toàn cục (mã xong; chờ đồng ý ghi vào `~/.claude/`)
 
 ### Phase 3: Optimization
-- [ ] 12 Kiểm tra sau deploy và nghiệm thu (mã xong; chờ deploy và checklist `docs/nghiem-thu.md`)
+- [ ] 12 Kiểm tra sau deploy và nghiệm thu (smoke trên site thật xanh; chờ checklist `docs/nghiem-thu.md`)
 
 ## 4. Current Active Focus
 
-Chờ chủ repo: sửa `eslint.config.js`, duyệt giao diện và bài viết, đồng ý push và bật Pages. Sau đó tới ticket 09.
+Chờ chủ repo: sửa `eslint.config.js`, duyệt giao diện và bài viết, đặt QR và GoatCounter. Tiếp theo là ticket 09.
 
 ## 5. Progress Log
+
+* [24/12/2026 - 22:07] | Phase: MVP | Status: Site đã deploy
+  - Hoàn thành: push lần đầu, bật Pages; job build, deploy và smoke xanh.
+  - Tiếp theo: ticket 09.
 
 * [24/12/2026 - 21:59] | Phase: 1-3 | Status: Ticket 01-08 và 10-12 đã viết mã
   - Hoàn thành: site, số liệu, đóng gói, đăng bài, agent và smoke; 134 test và 11 test trình duyệt xanh trên máy.
