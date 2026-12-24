@@ -9,7 +9,14 @@ export default defineConfig({
     hookTimeout: 180_000,
     coverage: {
       include: ['src/lib/**/*.ts', 'scripts/**/*.ts'],
-      thresholds: { lines: 80, functions: 80, statements: 80, branches: 80 },
+      thresholds: {
+        lines: 80,
+        functions: 80,
+        statements: 80,
+        branches: 80,
+        // Logic số liệu (spec 8.3). `import.meta.main` chạy ở tiến trình con nên chỉ tính dòng.
+        'src/lib/releases.ts': { lines: 85, branches: 85, functions: 85 },
+      },
     },
   },
 });

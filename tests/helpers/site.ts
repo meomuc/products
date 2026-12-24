@@ -1,5 +1,7 @@
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync, cpSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { dirname, join, relative, resolve } from 'node:path';
 import { stringify } from 'yaml';
 
@@ -31,8 +33,21 @@ export interface SiteInput {
   /** Bỏ trống thì build nội dung thật của repo. */
   files?: Record<string, string | Buffer>;
   env?: Record<string, string>;
-  /** Chạy bước thu thập số liệu trước khi build. */
-  withStats?: boolean;
+  /** GitHub API giả theo repo (số = mã lỗi HTTP). Có giá trị thì chạy thu thập số liệu trước khi build. */
+  releases?: Record<string, unknown[] | number>;
+}
+
+async function fakeGitHub(releases: NonNullable<SiteInput['releases']>) {
+  const server = createServer((request, response) => {
+    const url = new URL(request.url ?? '/', 'http://localhost');
+    const repo = /^\/repos\/(.+)\/releases$/.exec(url.pathname)?.[1] ?? '';
+    const answer = releases[repo] ?? 404;
+    const page = Number(url.searchParams.get('page') ?? 1);
+    response.writeHead(typeof answer === 'number' ? answer : 200, { 'content-type': 'application/json' });
+    response.end(JSON.stringify(typeof answer === 'number' ? { message: 'error' } : answer.slice((page - 1) * 100, page * 100)));
+  });
+  await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
+  return server;
 }
 
 export interface Site {
@@ -90,12 +105,15 @@ export async function buildSite(input: SiteInput = {}): Promise<Site> {
       mkdirSync(dirname(target), { recursive: true });
       writeFileSync(target, data);
     }
-  } else if (input.withStats) {
-    cpSync(join(ROOT, 'public'), join(work, 'public'), { recursive: true });
   }
 
   let result = { code: 0, log: '' };
-  if (input.withStats) result = await run(['scripts/collect-stats.ts'], env);
+  if (input.releases) {
+    const server = await fakeGitHub(input.releases);
+    const { port } = server.address() as AddressInfo;
+    result = await run(['scripts/collect-stats.ts'], { ...env, SHOWCASE_GITHUB_API: `http://127.0.0.1:${port}` });
+    server.close();
+  }
   if (result.code === 0) {
     const build = await run(['node_modules/astro/bin/astro.mjs', 'build'], env);
     result = { code: build.code, log: result.log + build.log };

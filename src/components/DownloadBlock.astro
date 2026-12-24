@@ -1,0 +1,45 @@
+---
+import type { ProductStats } from '../lib/stats.ts';
+import { formatDate, formatSize } from '../lib/format.ts';
+
+interface Props {
+  stats: ProductStats;
+}
+
+const { latest, downloads } = Astro.props.stats;
+---
+
+<section aria-labelledby="download-title">
+  <h2 id="download-title">Tải về</h2>
+  {latest ? (
+    <>
+      <p><a href={latest.url}>Tải bản {latest.version}</a></p>
+      <p>{formatSize(latest.size)}, phát hành {formatDate(latest.date)}, {downloads} lượt tải</p>
+      {latest.sha256 && (
+        <p>
+          SHA-256: <code id="sha256">{latest.sha256}</code>
+          <button type="button" data-copy="sha256" hidden>Sao chép</button>
+          <span role="status"></span>
+        </p>
+      )}
+    </>
+  ) : (
+    <p>Sắp phát hành</p>
+  )}
+</section>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-copy]')) {
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      const text = document.getElementById(button.dataset.copy ?? '')?.textContent ?? '';
+      const status = button.nextElementSibling!;
+      try {
+        await navigator.clipboard.writeText(text);
+        status.textContent = 'Đã sao chép';
+      } catch {
+        status.textContent = 'Không sao chép được, hãy bôi đen và chép tay';
+      }
+    });
+  }
+</script>
