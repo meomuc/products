@@ -1,5 +1,9 @@
 {
   "permissions": {
+    "deny": [
+      "Edit(./public/donate/**)",
+      "Edit(./src/content/donate.json)"
+    ],
     "ask": [
       "Bash(git push:*)",
       "Bash(gh release create:*)",
