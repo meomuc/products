@@ -1,0 +1,51 @@
+---
+import type { Update } from '../lib/content.ts';
+import { formatDate } from '../lib/format.ts';
+import { renderMarkdown } from '../lib/markdown.ts';
+import { compareVersions } from '../lib/releases.ts';
+import { withBase } from '../lib/urls.ts';
+
+interface Props {
+  updates: Update[];
+}
+
+const updates = [...Astro.props.updates].sort((a, b) => compareVersions(b.version, a.version));
+---
+
+{updates.length > 0 && (
+  <section aria-labelledby="history-title">
+    <h2 id="history-title">Lịch sử phiên bản</h2>
+    {updates.map((update) => (
+      <article>
+        <h3>{update.title}</h3>
+        <p class="muted">Phiên bản {update.version}, {formatDate(update.date)}</p>
+        <ul class="prose">
+          {update.highlights.map((item) => <li>{item}</li>)}
+        </ul>
+        {update.media.map((item) => (
+          <figure class="media prose">
+            {item.type === 'image' && <img src={withBase(item.src)} alt={item.alt} loading="lazy" />}
+            {item.type === 'video' && (
+              <video src={withBase(item.src)} aria-label={item.alt} controls preload="metadata" />
+            )}
+            {item.type === 'youtube' && (
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/${item.id}`}
+                title={item.alt}
+                loading="lazy"
+                allow="encrypted-media; picture-in-picture"
+                allowfullscreen
+              />
+            )}
+          </figure>
+        ))}
+        {update.body && (
+          <details class="prose">
+            <summary>Ghi chú đầy đủ của bản {update.version}</summary>
+            <Fragment set:html={renderMarkdown(update.body, import.meta.env.BASE_URL)} />
+          </details>
+        )}
+      </article>
+    ))}
+  </section>
+)}
