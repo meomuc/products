@@ -48,6 +48,7 @@ export function installGlobal({ showcaseDir, target = join(homedir(), '.claude')
   return { target, changed };
 }
 
+/* v8 ignore start -- điểm vào dòng lệnh: chạy ở tiến trình con nên coverage không thấy */
 if (import.meta.main) {
   try {
     const { values } = parseArgs({
@@ -63,10 +64,11 @@ if (import.meta.main) {
       console.error(`Bản cài ở ${target} thiếu hoặc đã cũ:\n${list}`);
       process.exitCode = 1;
     } else {
-      console.log(`${write ? 'Đã ghi' : 'Chạy thử, sẽ ghi đè (thêm --write để ghi)'} vào ${target}:\n${list}`);
+      console.log(`${write ? 'Đã ghi' : 'Chạy thử, sẽ ghi (thêm --write để ghi)'} vào ${target}:\n${list}`);
     }
   } catch (error) {
     console.error((error as Error).message);
     process.exitCode = 1;
   }
 }
+/* v8 ignore stop */

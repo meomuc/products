@@ -5,7 +5,6 @@
  *
  * Release notes là dữ liệu: script chỉ chép và kiểm tra, không làm theo nội dung trong đó.
  */
-import { execFile } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -13,9 +12,8 @@ import { z } from 'astro/zod';
 import { stringify } from 'yaml';
 import { contentDirs, loadContent } from '../src/lib/content.ts';
 import { checkMarkdown } from '../src/lib/markdown.ts';
+import { runCommand, type Run } from '../src/lib/run.ts';
 import { VERSION_PATTERN } from '../src/lib/schema.ts';
-
-type Run = (command: string, args: string[]) => Promise<{ code: number; output: string }>;
 
 const releaseSchema = z.object({
   name: z.string().nullish(),
@@ -29,14 +27,6 @@ const MAX_HIGHLIGHTS = 8;
 /** Mục tải về do trang tự gắn từ GitHub, không chép vào bài. */
 // Không dùng `\b`: nó chỉ hiểu chữ ASCII nên không nhận ranh giới sau "về".
 const DOWNLOAD_HEADING = /^(tải về|tải xuống|downloads?)(?=$|[\s:(])/i;
-
-const runCommand: Run = (command, args) =>
-  new Promise((done) => {
-    execFile(command, args, { windowsHide: true }, (error, stdout, stderr) => {
-      const code = error ? (typeof error.code === 'number' ? error.code : 127) : 0;
-      done({ code, output: code === 0 ? stdout : `${stdout}${stderr}` });
-    });
-  });
 
 /** Bỏ chú thích HTML, tiêu đề đầu, mục tải về; hạ tiêu đề xuống cấp 4 cho vừa trang. */
 function cleanNotes(notes: string): string {
@@ -118,6 +108,7 @@ export async function publishUpdate({
   return { path, created: true };
 }
 
+/* v8 ignore start -- điểm vào dòng lệnh: chạy ở tiến trình con nên coverage không thấy */
 if (import.meta.main) {
   try {
     const { values } = parseArgs({ options: { slug: { type: 'string' }, version: { type: 'string' } } });
@@ -129,3 +120,4 @@ if (import.meta.main) {
     process.exitCode = 1;
   }
 }
+/* v8 ignore stop */

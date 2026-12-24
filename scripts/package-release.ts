@@ -6,7 +6,6 @@
  *
  *   node scripts/package-release.ts --project <thư mục> [--version 1.2.0] [--notes-file CHANGELOG.md]
  */
-import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -15,9 +14,10 @@ import { parseArgs } from 'node:util';
 import { z } from 'astro/zod';
 import { zipSync } from 'fflate';
 import { findSecrets } from '../src/lib/secrets.ts';
+import { runCommand, type Run } from '../src/lib/run.ts';
 import { SLUG_PATTERN, VERSION_PATTERN, releaseRepoSchema } from '../src/lib/schema.ts';
 
-export type Run = (command: string, args: string[]) => Promise<{ code: number; output: string }>;
+export type { Run };
 
 const FORBIDDEN_FILE =
   /^(\.env.*|\.npmrc|\.netrc|id_(rsa|dsa|ecdsa|ed25519)(\..*)?|.*\.(pem|key|pfx|p12|kdbx|keystore|jks)|(credentials|secrets?)(\..*)?)$/i;
@@ -64,14 +64,6 @@ export interface PackOptions {
   outDir?: string;
   run?: Run;
 }
-
-const runCommand: Run = (command, args) =>
-  new Promise((done) => {
-    execFile(command, args, { windowsHide: true }, (error, stdout, stderr) => {
-      const code = error ? (typeof error.code === 'number' ? error.code : 127) : 0;
-      done({ code, output: `${stdout}${stderr}` });
-    });
-  });
 
 const isInside = (root: string, path: string) => {
   const rel = relative(root, path);
@@ -197,6 +189,7 @@ export function report({ repo, tag, artifacts, command }: PackResult): string {
   return lines.join('\n');
 }
 
+/* v8 ignore start -- điểm vào dòng lệnh: chạy ở tiến trình con nên coverage không thấy */
 if (import.meta.main) {
   try {
     const { values } = parseArgs({
@@ -213,3 +206,4 @@ if (import.meta.main) {
     process.exitCode = 1;
   }
 }
+/* v8 ignore stop */

@@ -58,6 +58,7 @@ export async function collectStats(options: CollectOptions): Promise<Stats> {
   };
 }
 
+/* v8 ignore start -- điểm vào dòng lệnh: chạy ở tiến trình con nên coverage không thấy */
 if (import.meta.main) {
   try {
     const stats = await collectStats({
@@ -78,3 +79,4 @@ if (import.meta.main) {
     process.exitCode = 1;
   }
 }
+/* v8 ignore stop */
