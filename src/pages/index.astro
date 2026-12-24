@@ -1,19 +1,55 @@
 ---
+import ProductCard from '../components/ProductCard.astro';
 import Base from '../layouts/Base.astro';
-import { SITE } from '../config/site.ts';
+import { CATEGORIES, SITE } from '../config/site.ts';
 import { loadContent, visibleProducts } from '../lib/content.ts';
-import { withBase } from '../lib/urls.ts';
+import { loadStats } from '../lib/stats.ts';
 
 const products = visibleProducts(loadContent());
+const stats = loadStats();
+const categories = Object.entries(CATEGORIES).filter(([id]) => products.some((p) => p.category === id));
 ---
 
 <Base>
   <h1>{SITE.title}</h1>
-  <ul>
-    {products.map((product) => (
-      <li>
-        <a href={withBase(`${product.slug}/`)}>{product.name}</a>: {product.tagline}
-      </li>
-    ))}
-  </ul>
+  <p class="prose">{SITE.description}</p>
+
+  {products.length === 0 ? (
+    <p>Chưa có sản phẩm nào.</p>
+  ) : (
+    <>
+      {categories.length > 1 && (
+        <div class="filters" role="group" aria-label="Lọc theo danh mục" hidden>
+          <button class="button" type="button" data-filter="" aria-pressed="true">Tất cả</button>
+          {categories.map(([id, label]) => (
+            <button class="button" type="button" data-filter={id} aria-pressed="false">{label}</button>
+          ))}
+        </div>
+      )}
+      <ul class="product-grid">
+        {products.map((product) => (
+          <ProductCard product={product} stats={stats?.products.find((s) => s.slug === product.slug)} />
+        ))}
+      </ul>
+    </>
+  )}
 </Base>
+
+<script>
+  // Không có JavaScript thì thanh lọc giữ ẩn và mọi sản phẩm vẫn hiện.
+  const filters = document.querySelector<HTMLElement>('.filters');
+  if (filters) {
+    filters.hidden = false;
+    filters.addEventListener('click', (event) => {
+      const button = (event.target as Element).closest<HTMLButtonElement>('button[data-filter]');
+      if (!button) return;
+      const wanted = button.dataset.filter;
+      for (const other of filters.querySelectorAll('button')) {
+        other.setAttribute('aria-pressed', String(other === button));
+      }
+      for (const card of document.querySelectorAll<HTMLElement>('[data-category]')) {
+        card.hidden = Boolean(wanted) && card.dataset.category !== wanted;
+      }
+    });
+  }
+</script>

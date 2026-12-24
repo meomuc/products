@@ -1,0 +1,27 @@
+---
+import { CATEGORIES } from '../config/site.ts';
+import type { Product } from '../lib/content.ts';
+import type { ProductStats } from '../lib/stats.ts';
+import { withBase } from '../lib/urls.ts';
+
+interface Props {
+  product: Product;
+  stats?: ProductStats;
+}
+
+const { product, stats } = Astro.props;
+---
+
+<li class="product-card" data-category={product.category}>
+  {product.cover && (
+    <img src={withBase(product.cover.src)} alt={product.cover.alt} width="1200" height="720" loading="lazy" />
+  )}
+  <div class="product-card-body">
+    <h2><a href={withBase(`${product.slug}/`)}>{product.name}</a></h2>
+    <p>{product.tagline}</p>
+    <p class="muted">
+      {CATEGORIES[product.category]}
+      {stats && (stats.latest ? `, phiên bản ${stats.latest.version}` : ', Sắp phát hành')}
+    </p>
+  </div>
+</li>

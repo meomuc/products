@@ -12,6 +12,68 @@ async function expectAccessible(page: Page) {
 const overflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
+test.describe('trang chủ', () => {
+  for (const width of WIDTHS) {
+    test(`đọc được ở ${width}px: không cuộn ngang, đạt axe (E03, T4)`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('./');
+
+      expect(await overflow(page)).toBeLessThanOrEqual(0);
+      await expectAccessible(page);
+      await page.screenshot({ path: `test-results/screenshots/home-${width}.png`, fullPage: true });
+    });
+  }
+
+  test('lọc theo danh mục rồi mở sản phẩm và tới nút tải (E01)', async ({ page }) => {
+    await page.goto('./');
+    const card = (name: string) => page.getByRole('link', { name, exact: true });
+
+    await page.getByRole('button', { name: 'Tiện ích' }).click();
+    await expect(card('Sổ Tay')).toBeVisible();
+    await expect(card('MewBook')).toBeHidden();
+
+    await page.getByRole('button', { name: 'Công cụ' }).click();
+    await card('MewBook').click();
+    await expect(page.getByRole('link', { name: 'Tải bản 1.4.0' })).toHaveAttribute(
+      'href',
+      'https://github.com/meomuc/mewbook/releases/download/v1.4.0/MewBook-Setup-1.4.0.exe',
+    );
+  });
+
+  test('đi hết điều khiển bằng bàn phím, focus nhìn thấy được (E02)', async ({ page }) => {
+    await page.goto('./');
+    const seen: string[] = [];
+
+    for (let i = 0; i < 12; i++) {
+      await page.keyboard.press('Tab');
+      const focused = await page.evaluate(() => {
+        const element = document.activeElement as HTMLElement;
+        if (element === document.body) return null;
+        return { text: element.textContent?.trim() ?? '', outline: getComputedStyle(element).outlineStyle };
+      });
+      if (!focused) break;
+      expect(focused.outline, focused.text).not.toBe('none');
+      seen.push(focused.text);
+    }
+
+    for (const name of ['Bỏ qua đến nội dung', 'Tất cả', 'Công cụ', 'Tiện ích', 'MewBook', 'Sổ Tay']) {
+      expect(seen).toContain(name);
+    }
+  });
+
+  test('tắt JavaScript vẫn đọc được và tải được (E04)', async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
+    const page = await context.newPage();
+    await page.goto('./');
+
+    await expect(page.getByRole('link', { name: 'Sổ Tay', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Tiện ích' })).toBeHidden();
+    await page.getByRole('link', { name: 'MewBook', exact: true }).click();
+    await expect(page.getByRole('link', { name: 'Tải bản 1.4.0' })).toBeVisible();
+    await context.close();
+  });
+});
+
 test.describe('trang sản phẩm', () => {
   for (const width of WIDTHS) {
     test(`đọc được ở ${width}px: không cuộn ngang, đạt axe (E03, T4)`, async ({ page }) => {
