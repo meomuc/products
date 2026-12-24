@@ -17,6 +17,8 @@ export default defineConfig({
         // Logic số liệu (spec 8.3). `import.meta.main` chạy ở tiến trình con nên chỉ tính dòng.
         'src/lib/releases.ts': { lines: 85, branches: 85, functions: 85 },
         'src/lib/ranking.ts': { lines: 85, branches: 85, functions: 85 },
+        // Đóng gói (spec 8.3). Phần gọi từ dòng lệnh chạy ở tiến trình con nên không được tính.
+        'scripts/package-release.ts': { lines: 85 },
       },
     },
   },

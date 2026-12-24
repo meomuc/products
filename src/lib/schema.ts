@@ -25,7 +25,7 @@ const media = z.discriminatedUnion('type', [
   }),
 ]);
 
-const releaseRepo = z
+export const releaseRepoSchema = z
   .string()
   .regex(/^[\w-]+\/[\w.-]+$/, 'phải có dạng owner/name')
   .refine(
@@ -39,7 +39,7 @@ export const productSchema = z.strictObject({
   category: z.enum(Object.keys(CATEGORIES) as [keyof typeof CATEGORIES]),
   status: z.enum(['active', 'hidden']),
   platforms: z.array(z.enum(['windows', 'macos', 'linux', 'android', 'web'])).min(1),
-  releaseRepo,
+  releaseRepo: releaseRepoSchema,
   tagPrefix: z.string().regex(/^[\w.-]*$/),
   assetPattern: z.string().regex(/^[\w .()*-]+$/, 'chỉ gồm tên file và dấu *'),
   license: text,
