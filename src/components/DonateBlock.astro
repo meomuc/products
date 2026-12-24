@@ -1,0 +1,22 @@
+---
+import { ImageDown } from '@lucide/astro';
+import { QR_PATH, type Donation } from '../lib/donate.ts';
+import { withBase } from '../lib/urls.ts';
+
+interface Props {
+  donation: Donation;
+}
+
+const { recipient } = Astro.props.donation;
+---
+
+<section class="panel donate" aria-labelledby="donate-title">
+  <h2 id="donate-title">Mời tác giả ly cà phê</h2>
+  <p>Phần mềm miễn phí. Nếu thấy hữu ích, bạn có thể quét mã để mời tác giả một ly.</p>
+  <img src={withBase(QR_PATH)} alt={`Mã QR chuyển khoản cho ${recipient}`} width="256" height="256" loading="lazy" />
+  <p class="muted">Người nhận: {recipient}</p>
+  <a class="button" href={withBase(QR_PATH)} download="qr-moi-ca-phe.png">
+    <ImageDown size={20} aria-hidden="true" />
+    Lưu ảnh QR
+  </a>
+</section>

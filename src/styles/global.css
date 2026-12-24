@@ -273,6 +273,10 @@ th.number {
   text-align: right;
 }
 
+.panel + .panel {
+  margin-top: var(--space-4);
+}
+
 .donate img {
   width: min(16rem, 100%);
   border: 1px solid var(--color-border);

@@ -1,4 +1,5 @@
 /** Build site từ nội dung mẫu + API giả rồi phục vụ dưới `/products/` cho Playwright. */
+import { createHash } from 'node:crypto';
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';
@@ -7,8 +8,19 @@ import { ROOT, buildSite, markdown, sampleProduct } from '../helpers/site.ts';
 
 const real = (path: string) => readFileSync(join(ROOT, path));
 
+// Ảnh PNG 1x1 đứng thay mã QR: test không dùng mã QR thật.
+const fakeQr = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+  'base64',
+);
+
 const site = await buildSite({
   files: {
+    'public/donate/qr.png': fakeQr,
+    'content/donate.json': JSON.stringify({
+      recipient: 'Người Nhận Thử',
+      qrSha256: createHash('sha256').update(fakeQr).digest('hex'),
+    }),
     'content/products/mewbook.md': real('src/content/products/mewbook.md'),
     'content/products/so-tay.md': markdown(
       sampleProduct({ name: 'Sổ Tay', category: 'utility', releaseRepo: 'meomuc/so-tay' }),

@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { parse } from 'yaml';
 import type { z } from 'astro/zod';
 import { MEDIA_LIMITS } from '../config/site.ts';
+import { loadDonation, type Donation } from './donate.ts';
 import { checkMarkdown, localImages } from './markdown.ts';
 import { SLUG_PATTERN, productSchema, updateSchema, type ProductData, type UpdateData } from './schema.ts';
 
@@ -19,6 +20,7 @@ export interface Update extends UpdateData {
 export interface Content {
   products: Product[];
   updates: Update[];
+  donation: Donation | null;
 }
 
 export class ContentError extends Error {
@@ -118,8 +120,10 @@ export function loadContent({ contentDir, publicDir } = contentDirs()): Content 
     }
   }
 
+  const donation = loadDonation(contentDir, publicDir, problems);
+
   if (problems.length) throw new ContentError(problems);
-  return { products, updates };
+  return { products, updates, donation };
 }
 
 export const visibleProducts = (content: Content) => content.products.filter((p) => p.status === 'active');

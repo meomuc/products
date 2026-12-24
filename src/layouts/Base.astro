@@ -3,7 +3,9 @@ import '@fontsource/be-vietnam-pro/400.css';
 import '@fontsource/be-vietnam-pro/600.css';
 import '@fontsource/source-serif-4/600.css';
 import '../styles/global.css';
+import { Coffee } from '@lucide/astro';
 import { SITE } from '../config/site.ts';
+import { loadContent } from '../lib/content.ts';
 import { withBase } from '../lib/urls.ts';
 
 interface Props {
@@ -29,7 +31,12 @@ const { title, description = SITE.description } = Astro.props;
     </header>
     <main id="main" class="page"><slot /></main>
     <footer class="site-footer">
-      <div class="page"><slot name="footer">Phần mềm miễn phí của meomuc.</slot></div>
+      <div class="page">
+        <p>Phần mềm miễn phí của meomuc.</p>
+        {loadContent().donation && (
+          <a href={withBase('moi-ca-phe/')}><Coffee size={20} aria-hidden="true" />Mời tác giả ly cà phê</a>
+        )}
+      </div>
     </footer>
   </body>
 </html>

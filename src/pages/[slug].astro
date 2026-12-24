@@ -1,5 +1,6 @@
 ---
 import { ArrowLeft, Code, Globe, Monitor, Scale } from '@lucide/astro';
+import DonateBlock from '../components/DonateBlock.astro';
 import DownloadBlock from '../components/DownloadBlock.astro';
 import Base from '../layouts/Base.astro';
 import { loadContent, visibleProducts, type Product } from '../lib/content.ts';
@@ -13,6 +14,7 @@ export function getStaticPaths() {
 
 const { product } = Astro.props as { product: Product };
 const stats = loadStats()?.products.find((entry) => entry.slug === product.slug);
+const { donation } = loadContent();
 const platformNames = { windows: 'Windows', macos: 'macOS', linux: 'Linux', android: 'Android', web: 'Web' };
 ---
 
@@ -33,6 +35,7 @@ const platformNames = { windows: 'Windows', macos: 'macOS', linux: 'Linux', andr
   </ul>
 
   {stats && <DownloadBlock stats={stats} unsignedInstaller={product.unsignedInstaller} />}
+  {donation && <DonateBlock donation={donation} />}
 
   {product.cover && (
     <figure class="media">

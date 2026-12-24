@@ -98,6 +98,18 @@ test.describe('trang sản phẩm', () => {
     await expect(page.getByText('Vẫn chạy', { exact: false })).toBeVisible();
   });
 
+  test('khối QR dùng được ở 375px và không che nút tải (E03)', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto('mewbook/');
+
+    await expect(page.getByRole('img', { name: 'Mã QR chuyển khoản cho Người Nhận Thử' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Lưu ảnh QR' })).toBeVisible();
+    await page.getByRole('link', { name: 'Tải bản 1.4.0' }).click({ trial: true });
+    await page.getByRole('link', { name: 'Mời tác giả ly cà phê' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mời tác giả ly cà phê');
+    await expectAccessible(page);
+  });
+
   test('nút sao chép đưa SHA-256 vào clipboard', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.goto('mewbook/');

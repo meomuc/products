@@ -54,7 +54,7 @@ describe('cấu hình đường dẫn', () => {
   });
 
   it('bỏ qua file lạc trong updates/ và cho phép chưa có nội dung', () => {
-    expect(load({ 'content/updates/ghi-chu.txt': 'x' })()).toEqual({ products: [], updates: [] });
+    expect(load({ 'content/updates/ghi-chu.txt': 'x' })()).toEqual({ products: [], updates: [], donation: null });
   });
 });
 

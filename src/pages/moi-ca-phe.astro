@@ -1,0 +1,12 @@
+---
+import DonateBlock from '../components/DonateBlock.astro';
+import Base from '../layouts/Base.astro';
+import { loadContent } from '../lib/content.ts';
+
+const { donation } = loadContent();
+---
+
+<Base title="Mời tác giả ly cà phê">
+  <h1>Mời tác giả ly cà phê</h1>
+  {donation ? <DonateBlock donation={donation} /> : <p>Hiện chưa nhận quyên góp.</p>}
+</Base>
