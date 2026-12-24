@@ -14,6 +14,7 @@ const releases = { 'meomuc/sample': [release('v1.0.0')], 'meomuc/bi-an': [releas
 const withSecretProduct = (status: 'active' | 'hidden') => ({
   'content/products/sample-app.md': markdown(sampleProduct()),
   'content/products/bi-an.md': markdown(sampleProduct({ name: 'Bí Ẩn', releaseRepo: 'meomuc/bi-an', status })),
+  'public/media/bi-an/anh.webp': 'x',
 });
 
 const everything = (site: Site) => site.listFiles().map((file) => site.read(file)).join('\n');
@@ -24,6 +25,7 @@ describe('ẩn và hiện sản phẩm', () => {
 
     expect(site.ok, site.log).toBe(true);
     expect(site.exists('bi-an/index.html')).toBe(false);
+    expect(site.exists('media/bi-an/anh.webp')).toBe(false);
     expect(everything(site)).not.toContain('Bí Ẩn');
     expect(everything(site)).not.toContain('bi-an');
     expect(site.read('sitemap.xml')).toContain('https://meomuc.github.io/products/sample-app/');
@@ -35,6 +37,7 @@ describe('ẩn và hiện sản phẩm', () => {
     expect(site.ok, site.log).toBe(true);
     expect(site.read('index.html')).toContain('Bí Ẩn');
     expect(site.exists('bi-an/index.html')).toBe(true);
+    expect(site.exists('media/bi-an/anh.webp')).toBe(true);
     expect(site.read('sitemap.xml')).toContain('/products/bi-an/');
     expect(JSON.parse(site.read('stats.json')).products.map((p: { slug: string }) => p.slug)).toContain('bi-an');
   });

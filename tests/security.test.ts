@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -36,6 +37,14 @@ describe('workflow (S02)', () => {
     }
   });
 
+  it('không đưa secret vào lượt build của pull request', () => {
+    for (const { name, source } of workflows()) {
+      for (const line of source.split('\n').filter((l) => l.includes('secrets.'))) {
+        expect(line, name).toContain("github.event_name != 'pull_request' &&");
+      }
+    }
+  });
+
   it('chỉ cấp quyền ghi cho job deploy', () => {
     for (const { name, source } of workflows()) {
       const workflow = parse(source) as Workflow;
@@ -52,7 +61,7 @@ describe('quét secrets', () => {
   it.each([
     ['token GitHub', `ghp_${'a1B2'.repeat(9)}`],
     ['token GitHub fine-grained', `github_pat_${'a1'.repeat(30)}`],
-    ['khóa riêng', '-----BEGIN OPENSSH PRIVATE KEY-----'],
+    ['khóa riêng', `-----BEGIN ${'OPENSSH'} PRIVATE KEY-----`],
     ['khóa AWS', `AKIA${'ABCD1234'.repeat(2)}`],
     ['đường dẫn máy Windows', 'C:\\Users\\someone\\project'],
     ['đường dẫn máy Linux', '/home/runner/work/products'],
@@ -65,6 +74,18 @@ describe('quét secrets', () => {
 
   it('không báo nhầm nội dung thường', () => {
     expect(findSecrets('Tải MewBook tại https://github.com/meomuc/mewbook, SHA-256 583dd14e')).toEqual([]);
+  });
+});
+
+describe('toàn repo (T5)', () => {
+  it('không file nào được git theo dõi chứa token hay khóa', () => {
+    const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8' }).split('\0').filter(Boolean);
+    const dirty = tracked
+      .filter((file) => !/\.(png|webp|mp4)$/.test(file))
+      .flatMap((file) => findSecrets(readFileSync(join(ROOT, file), 'utf8'), { localPaths: false }).map((f) => `${file}: ${f}`));
+
+    expect(tracked.length).toBeGreaterThan(0);
+    expect(dirty).toEqual([]);
   });
 });
 

@@ -64,8 +64,8 @@ if (import.meta.main) {
   const url = process.argv[2] ?? SITE.url;
   let problems = await smoke(url);
   // Pages cần một lúc để bản mới tới nơi.
-  for (let attempt = 1; problems.length && attempt < 4; attempt++) {
-    await new Promise((done) => setTimeout(done, 20_000));
+  for (let attempt = 1; problems.length && attempt < 10; attempt++) {
+    await new Promise((done) => setTimeout(done, 30_000));
     problems = await smoke(url);
   }
   if (problems.length) {

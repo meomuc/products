@@ -101,6 +101,7 @@ describe('đọc release từ API', () => {
     const releases = await fetchReleases('meomuc/sample', { fetch: fakeFetch, token: 't0ken' });
 
     expect(releases).toHaveLength(101);
+    expect(summarizeReleases(releases, rule).downloads).toBe(101);
     expect(calls[1]).toEqual({
       url: 'https://api.github.com/repos/meomuc/sample/releases?per_page=100&page=2',
       auth: 'Bearer t0ken',

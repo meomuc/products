@@ -3,7 +3,7 @@
 Trang tĩnh giới thiệu sản phẩm trên GitHub Pages. Repo là **Public**: `meomuc/products`, chạy dưới base `/products/`.
 Mỗi sản phẩm phát hành ở repo riêng. Mã nguồn Lịch Âm Dương là mã đóng, không đưa lên GitHub.
 File QR quyên góp và mã băm ghim của nó chỉ người dùng được đổi.
-Đặc tả: `.scratch/specs/LANDING_PAGE_SYSTEM_SPEC.md` (đã duyệt, chưa có mã nguồn). Kế hoạch: `MASTER_PLAN.md`.
+Đặc tả: `.scratch/specs/LANDING_PAGE_SYSTEM_SPEC.md` (đã duyệt). Kế hoạch và tiến độ: `MASTER_PLAN.md`.
 
 ## Quy chuẩn dự án
 

@@ -31,9 +31,9 @@ const visitsText = (visits: number | null) => (visits === null ? 'Chưa có dữ
       </tr>
     </thead>
     <tbody>
-      {rows.map(({ product, entry }, index) => (
+      {rows.map(({ product, entry }) => (
         <tr>
-          <td>{index + 1}</td>
+          <td>{entry.rank}</td>
           <td><a href={withBase(`${product.slug}/`)}>{product.name}</a></td>
           <td class="number">{formatCount(entry.downloads)}</td>
           <td class="number">{visitsText(entry.visits)}</td>

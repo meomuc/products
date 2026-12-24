@@ -1,5 +1,14 @@
 # Devlog
 
+### [24/12/2026 - 21:59] - Task: Triển khai ticket 01-08, 10-12 (Cấp: L)
+* **1. Thay đổi:**
+  - Module/thư mục: `src/`, `scripts/`, `tests/`, `.claude/`, `design-system/`, `.github/workflows/`
+  - File tạo: site Astro, script thu thập số liệu, đóng gói, đăng bài, cài toàn cục, smoke; agent và 3 skill
+  - Dependencies: astro, micromark và mdast (kiểm tra và render Markdown an toàn), yaml, @lucide/astro, @fontsource; dev: vitest, playwright, axe-core, eslint, fflate (tạo zip)
+* **2. Quyết định cốt lõi:** [ADR 0001](adr/0001-mot-bo-doc-noi-dung-va-packager-khong-phat-hanh.md). Tham số GoatCounter đối chiếu `https://www.goatcounter.com/api.json` ngày 24/12/2026: `start`, `end`, `limit` ≤ 100, `exclude_paths`, `Bearer`, 4 request/giây. Tài liệu không nêu định dạng ngày và quy trình phân trang.
+* **3. Kiểm chứng:** `npm run test:coverage`: 134 passed, dòng 99.19%, nhánh 90.81%. `npm run test:e2e`: 11 passed. `npm run typecheck`: 0 lỗi. `npm run build` với GitHub API thật: MewBook 1.4.0. Review 2 trục: đã sửa token GoatCounter trên PR, lệnh phát hành không an toàn với shell, ảnh sản phẩm ẩn còn trong `dist/`.
+* **4. Rủi ro / cần review:** `eslint.config.js` rỗng nên lint chưa kiểm gì. Luật quyền trong `.claude/settings.json` không áp dụng khi gọi agent từ dự án khác, và không chặn lệnh shell ghi file QR. Workflow chưa chạy trên GitHub. GoatCounter chưa thử với tài khoản thật. `npm audit` còn cảnh báo ở `svgo` mà Astro dùng lúc build.
+
 ### [24/12/2026 - 19:03] - Task: Chia 12 ticket (Cấp: S)
 * **1. Thay đổi:**
   - File tạo: `.scratch/landing-page/issues/01..12`. File sửa: `MASTER_PLAN.md`

@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, extname, join, relative, resolve } from 'node:path';
 import { stringify } from 'yaml';
 
 export const ROOT = resolve(import.meta.dirname, '../..');
@@ -133,8 +133,11 @@ export async function buildSite(input: SiteInput = {}): Promise<Site> {
 /** Mọi href/src nội bộ phải nằm dưới base và trỏ tới file có thật (B15). */
 export function brokenInternalLinks(site: Site, base = '/products/'): string[] {
   const broken: string[] = [];
-  for (const file of site.listFiles().filter((f) => f.endsWith('.html'))) {
-    for (const [, url] of site.read(file).matchAll(/\s(?:href|src|poster)="([^"]*)"/g)) {
+  const references = { '.html': /\s(?:href|src|poster)="([^"]*)"/g, '.css': /url\(\s*["']?([^"')]+)/g };
+  for (const file of site.listFiles()) {
+    const pattern = references[extname(file) as keyof typeof references];
+    if (!pattern) continue;
+    for (const [, url] of site.read(file).matchAll(pattern)) {
       if (!url || /^(https:|mailto:|data:|#)/.test(url)) continue;
       const path = url.split(/[?#]/)[0] ?? '';
       if (!path.startsWith(base)) {

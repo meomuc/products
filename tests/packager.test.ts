@@ -151,6 +151,20 @@ describe('đóng gói', () => {
     await expect(pack(root)).rejects.toThrow(message);
   });
 
+  it('lệnh in ra không để shell diễn giải ký tự trong tên file', async () => {
+    const root = project({ 'a$(id)`b`.md': 'ghi chú' });
+
+    const result = await pack(root, { notesFile: 'a$(id)`b`.md' });
+
+    expect(result.command).toMatch(/--notes-file '[^']*a\$\(id\)`b`\.md'/);
+  });
+
+  it('dừng khi đường dẫn có dấu nháy đơn vì không trích dẫn an toàn được', async () => {
+    const root = project({ "it's.md": 'x' });
+
+    await expect(pack(root, { notesFile: "it's.md" })).rejects.toThrow('nháy đơn');
+  });
+
   it('từ chối repo của người khác', async () => {
     const root = project({});
     writeFileSync(join(root, 'showcase.release.json'), manifest([installer]).replace('meomuc/', 'nguoi-la/'));

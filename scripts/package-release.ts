@@ -106,7 +106,59 @@ async function assertNewTag(run: Run, repo: string, tag: string) {
   }
 }
 
-const quote = (value: string) => (/^[\w./:-]+$/.test(value) ? value : `"${value.replaceAll('"', '\\"')}"`);
+/** Nháy đơn được cả bash và PowerShell hiểu là chữ nguyên văn. */
+function quote(value: string): string {
+  if (value.includes("'")) throw new Error(`Không trích dẫn an toàn được giá trị có dấu nháy đơn: ${value}`);
+  return /^[\w./:-]+$/.test(value) ? value : `'${value}'`;
+}
+
+type Manifest = z.infer<typeof manifestSchema>;
+
+function readManifest(root: string): Manifest {
+  const parsed = manifestSchema.safeParse(
+    JSON.parse(readFileSync(insideProject(root, 'showcase.release.json'), 'utf8')),
+  );
+  if (parsed.success) return parsed.data;
+  const issues = parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ');
+  throw new Error(`showcase.release.json không hợp lệ: ${issues}`);
+}
+
+function readVersion(root: string, { file, pattern }: Manifest['version'], wanted?: string): string {
+  const version = new RegExp(pattern).exec(readFileSync(insideProject(root, file), 'utf8'))?.[1] ?? '';
+  if (!VERSION_PATTERN.test(version)) throw new Error(`Không đọc được phiên bản từ ${file}`);
+  if (wanted && wanted !== version) throw new Error(`Bạn yêu cầu ${wanted} nhưng ${file} ghi ${version}`);
+  return version;
+}
+
+/** Đọc hoặc nén một artifact, kiểm tra rồi ghi vào thư mục tạm. */
+function buildArtifact(root: string, spec: Manifest['artifacts'][number], version: string, target: string): Artifact {
+  const expanded = (text: string) => text.replaceAll('{version}', version);
+  let name: string;
+  let data: Uint8Array;
+  let contents: string[] | undefined;
+  if (spec.type === 'file') {
+    const path = expanded(spec.path);
+    name = basename(path);
+    data = readFileSync(insideProject(root, path));
+    inspect(path, data);
+  } else {
+    name = expanded(spec.name);
+    const entries: Record<string, Uint8Array> = {};
+    for (const [entry, real] of spec.include.flatMap((item) => expand(root, expanded(item)))) {
+      entries[entry] = readFileSync(real);
+      inspect(entry, entries[entry]);
+    }
+    contents = Object.keys(entries);
+    // Mốc thời gian cố định để cùng nội dung cho cùng mã băm.
+    data = zipSync(entries, { mtime: new Date('2020-01-01T00:00:00Z') });
+  }
+  if (/\d+\.\d+\.\d+/.exec(name)?.[0] !== version.split('-')[0]) {
+    throw new Error(`Phiên bản trong tên file "${name}" không khớp phiên bản ${version}`);
+  }
+  const path = join(target, name);
+  writeFileSync(path, data);
+  return { name, path, size: data.length, sha256: createHash('sha256').update(data).digest('hex'), contents };
+}
 
 export async function packageRelease({
   projectDir,
@@ -116,54 +168,13 @@ export async function packageRelease({
   run = runCommand,
 }: PackOptions): Promise<PackResult> {
   const root = realpathSync(projectDir);
-  const parsed = manifestSchema.safeParse(
-    JSON.parse(readFileSync(insideProject(root, 'showcase.release.json'), 'utf8')),
-  );
-  if (!parsed.success) {
-    const issues = parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ');
-    throw new Error(`showcase.release.json không hợp lệ: ${issues}`);
-  }
-  const manifest = parsed.data;
-
-  const source = readFileSync(insideProject(root, manifest.version.file), 'utf8');
-  const version = new RegExp(manifest.version.pattern).exec(source)?.[1] ?? '';
-  if (!VERSION_PATTERN.test(version)) throw new Error(`Không đọc được phiên bản từ ${manifest.version.file}`);
-  if (wanted && wanted !== version) {
-    throw new Error(`Bạn yêu cầu ${wanted} nhưng ${manifest.version.file} ghi ${version}`);
-  }
+  const manifest = readManifest(root);
+  const version = readVersion(root, manifest.version, wanted);
   const tag = `${manifest.tagPrefix}${version}`;
   const target = outDir ?? join(tmpdir(), 'showcase-release', `${manifest.slug}-${tag}`);
   mkdirSync(target, { recursive: true });
 
-  const artifacts: Artifact[] = manifest.artifacts.map((spec) => {
-    const expanded = (text: string) => text.replaceAll('{version}', version);
-    let name: string;
-    let data: Uint8Array;
-    let contents: string[] | undefined;
-    if (spec.type === 'file') {
-      const path = expanded(spec.path);
-      name = basename(path);
-      data = readFileSync(insideProject(root, path));
-      inspect(path, data);
-    } else {
-      name = expanded(spec.name);
-      const entries: Record<string, Uint8Array> = {};
-      for (const [entry, real] of spec.include.flatMap((item) => expand(root, expanded(item)))) {
-        entries[entry] = readFileSync(real);
-        inspect(entry, entries[entry]);
-      }
-      contents = Object.keys(entries);
-      // Mốc thời gian cố định để cùng nội dung cho cùng mã băm.
-      data = zipSync(entries, { mtime: new Date('2020-01-01T00:00:00Z') });
-    }
-    const named = /\d+\.\d+\.\d+/.exec(name)?.[0];
-    if (named !== version.split('-')[0]) {
-      throw new Error(`Phiên bản trong tên file "${name}" không khớp tag ${tag}`);
-    }
-    const path = join(target, name);
-    writeFileSync(path, data);
-    return { name, path, size: data.length, sha256: createHash('sha256').update(data).digest('hex'), contents };
-  });
+  const artifacts = manifest.artifacts.map((spec) => buildArtifact(root, spec, version, target));
 
   await assertNewTag(run, manifest.releaseRepo, tag);
 

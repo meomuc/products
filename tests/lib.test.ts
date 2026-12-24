@@ -51,6 +51,7 @@ describe('chạy lệnh ngoài', () => {
     expect(await node('process.stdout.write("ok"); process.stderr.write("bo qua")')).toEqual({ code: 0, output: 'ok' });
     expect(await node('process.stderr.write("hong"); process.exit(3)')).toEqual({ code: 3, output: 'hong' });
     expect((await runCommand('lenh-khong-ton-tai', [])).code).toBe(127);
+    expect((await node('process.kill(process.pid, "SIGKILL")')).code).not.toBe(127);
   });
 });
 

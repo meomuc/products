@@ -6,7 +6,8 @@ export type Run = (command: string, args: string[]) => Promise<{ code: number; o
 export const runCommand: Run = (command, args) =>
   new Promise((done) => {
     execFile(command, args, { windowsHide: true, maxBuffer: 8 * 1024 * 1024 }, (error, stdout, stderr) => {
-      const code = error ? (typeof error.code === 'number' ? error.code : 127) : 0;
+      // 127 chỉ dành cho "không tìm thấy lệnh"; bị ngắt (hết giờ, tín hiệu) là lỗi thường.
+      const code = !error ? 0 : typeof error.code === 'number' ? error.code : error.code === 'ENOENT' ? 127 : 1;
       done({ code, output: code === 0 ? stdout : `${stdout}${stderr}` });
     });
   });

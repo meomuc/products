@@ -4,7 +4,6 @@
  */
 import { z } from 'astro/zod';
 import type { Fetch } from './releases.ts';
-import type { Stats } from './stats.ts';
 
 const FIRST_DAY = '2026-01-01T00:00:00Z';
 const REQUEST_GAP_MS = 260;
@@ -65,6 +64,8 @@ export async function fetchVisits({
   return { total, byPath };
 }
 
+type PreviousStats = z.infer<typeof previousSchema>;
+
 const previousSchema = z.object({
   totalVisits: z.number().nonnegative().nullable(),
   products: z.array(z.object({ slug: z.string(), visits: z.number().nonnegative().nullable() })),
@@ -74,11 +75,13 @@ const previousSchema = z.object({
 export async function fetchPreviousStats(
   url: string,
   fetch: Fetch = globalThis.fetch as Fetch,
-): Promise<Pick<Stats, 'totalVisits'> & { products: Pick<Stats['products'][number], 'slug' | 'visits'>[] } | null> {
+): Promise<PreviousStats | null> {
   try {
     const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
-    return response.ok ? previousSchema.parse(await response.json()) : null;
-  } catch {
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return previousSchema.parse(await response.json());
+  } catch (error) {
+    console.warn(`Không đọc được số liệu cũ ở ${url}: ${(error as Error).message}`);
     return null;
   }
 }
