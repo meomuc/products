@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import { loadContent, visibleProducts, type Product } from '../lib/content.ts';
+import { renderMarkdown } from '../lib/markdown.ts';
+
+export function getStaticPaths() {
+  return visibleProducts(loadContent()).map((product) => ({ params: { slug: product.slug }, props: { product } }));
+}
+
+const { product } = Astro.props as { product: Product };
+---
+
+<Base title={product.name} description={product.tagline}>
+  <h1>{product.name}</h1>
+  <p>{product.tagline}</p>
+  <Fragment set:html={renderMarkdown(product.body, import.meta.env.BASE_URL)} />
+</Base>

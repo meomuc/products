@@ -1,0 +1,34 @@
+# Devlog
+
+### [24/12/2026 - 19:03] - Task: Chia 12 ticket (Cấp: S)
+* **1. Thay đổi:**
+  - File tạo: `.scratch/landing-page/issues/01..12`. File sửa: `MASTER_PLAN.md`
+  - Dependencies: Không
+* **2. Quyết định cốt lõi:** 12 lát cắt dọc; ticket đăng bài không chờ ticket đóng gói vì MewBook đã có release.
+* **3. Kiểm chứng:** Đối chiếu quan hệ Blocks/Blocked by. Chỉ thay đổi tài liệu, không có test.
+* **4. Rủi ro / cần review:** `.gitignore` phải có trước commit đầu tiên.
+
+### [24/12/2026 - 19:03] - Task: Duyệt spec, lập MASTER_PLAN (Cấp: S)
+* **1. Thay đổi:**
+  - File tạo: `MASTER_PLAN.md`. File sửa: spec (dòng Status), `AGENTS.md`, `.ecc/memory/index.md`
+  - Dependencies: Không
+* **2. Quyết định cốt lõi:** Spec bản 2 được duyệt: repo phát hành `meomuc/lichamduong` (xác nhận lại trước khi tạo), QR lấy từ dự án Lịch Âm Dương, đo bằng GoatCounter.
+* **3. Kiểm chứng:** Chỉ thay đổi tài liệu, không có test.
+* **4. Rủi ro / cần review:** `JULES_REPORT.md` ở gốc dự án là báo cáo tự sinh của công cụ khác; không được đưa vào repo Public.
+
+### [11/12/2026 - 16:32] - Task: Spec bản 2 theo phản hồi duyệt (Cấp: L)
+* **1. Thay đổi:**
+  - File sửa: `.scratch/specs/LANDING_PAGE_SYSTEM_SPEC.md`, sơ đồ kiến trúc, `AGENTS.md`, `.ecc/memory/index.md`
+  - Dependencies: Không
+* **2. Quyết định cốt lõi:** Website ở `meomuc/products`; mỗi sản phẩm release ở repo riêng; Lịch Âm Dương dùng repo chỉ chứa bản phát hành (đề xuất, chờ xác nhận); QR quyên góp ghim SHA-256; kiểm thử 7 tầng.
+* **3. Kiểm chứng:** `gh` chỉ đọc: `meomuc/products` trống, `mewbook` có 5 release, bộ cài đều có `digest`. Sơ đồ chạy lại `archify finalize`. Chưa có mã nên chưa có test.
+* **4. Rủi ro / cần review:** Tráo mã QR; đẩy nhầm mã nguồn đóng lên repo phát hành.
+
+### [11/12/2026 - 16:32] - Task: Giai đoạn 1, đặc tả Landing Page (Cấp: L)
+* **1. Thay đổi:**
+  - Module/thư mục: gốc dự án, `docs/`, `.scratch/specs/`, `.ecc/memory/`
+  - File tạo: `AGENTS.md`, `CLAUDE.md` (quy chuẩn dự án); `docs/agents/*.md` (cấu hình skill Matt Pocock); `.scratch/specs/LANDING_PAGE_SYSTEM_SPEC.md` (spec và ma trận tác động); `.scratch/specs/landing-page-architecture.{json,html}` (sơ đồ); `.ecc/memory/index.md`
+  - Dependencies: Không
+* **2. Quyết định cốt lõi:** Ticket lưu markdown cục bộ, nhãn triage mặc định. Spec đề xuất: Astro tĩnh, số liệu thu thập lúc build, tag `<slug>-v<semver>`, agent cài vào `~/.claude/`. Tất cả chờ duyệt, chưa lập ADR.
+* **3. Kiểm chứng:** `archify finalize`: validate, deliver, check, browser-check đều pass; chưa xem sơ đồ bằng mắt. Chưa có mã nên chưa có test.
+* **4. Rủi ro / cần review:** Điều khoản GitHub Pages với sản phẩm thương mại; `status: hidden` không che được mã nguồn và file release; máy chưa có `gitleaks`.

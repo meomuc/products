@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../config/site.ts';
+import { loadContent, visibleProducts } from '../lib/content.ts';
+import { withBase } from '../lib/urls.ts';
+
+const products = visibleProducts(loadContent());
+---
+
+<Base>
+  <h1>{SITE.title}</h1>
+  <ul>
+    {products.map((product) => (
+      <li>
+        <a href={withBase(`${product.slug}/`)}>{product.name}</a>: {product.tagline}
+      </li>
+    ))}
+  </ul>
+</Base>

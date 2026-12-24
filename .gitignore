@@ -1,0 +1,19 @@
+# Build và dependency
+node_modules/
+dist/
+.astro/
+data/
+coverage/
+.tmp-tests/
+test-results/
+playwright-report/
+release-out/
+*.tsbuildinfo
+
+# Không bao giờ công khai
+.env*
+.scratch/
+.ecc/
+.claude/settings.local.json
+JULES_REPORT.md
+docs/Nhiem vu.md

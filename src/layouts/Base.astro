@@ -1,0 +1,25 @@
+---
+import { SITE } from '../config/site.ts';
+import { withBase } from '../lib/urls.ts';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = SITE.description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} | ${SITE.title}` : SITE.title}</title>
+    <meta name="description" content={description} />
+  </head>
+  <body>
+    <header><a href={withBase('/')}>{SITE.title}</a></header>
+    <main id="main"><slot /></main>
+  </body>
+</html>
